@@ -7,15 +7,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>tcgsim</title>
-<link rel="stylesheet" href="static/style.css?v=489b8a6f2508">
-<script>window.TCGSIM_STATIC = { version: "489b8a6f2508" };</script>
-<script src="boot.js?v=489b8a6f2508"></script>
+<link rel="stylesheet" href="static/style.css?v=48b67430ab69">
+<script>window.TCGSIM_STATIC = { version: "48b67430ab69" };</script>
+<script src="boot.js?v=48b67430ab69"></script>
 </head>
 <body>
 
 <!-- Home: start a practice game, watch a bot game, open a replay -->
 <main id="home">
   <h1>tcgsim <small>Standard battle simulator · runs in your browser</small></h1>
+  <div id="home-msg" hidden></div>
   <div class="panels">
     <section class="panel">
       <h2>Play against a bot</h2>
@@ -52,6 +53,7 @@
           <textarea id="d-text" rows="7" placeholder="Pokémon: 19&#10;4 Dreepy TWM 128&#10;…"></textarea></label>
         <button id="d-save">Add decklist</button>
         <p class="hint" id="d-msg">Only decks made of cards the engine already implements can be played.</p>
+        <button id="d-restore" class="small" hidden>Restore the built-in decks and sample games</button>
       </div>
     </section>
   </div>
@@ -86,6 +88,6 @@
 <div id="toast"></div>
 <div id="banner" hidden></div>
 
-<script src="static/app.js?v=489b8a6f2508"></script>
+<script src="static/app.js?v=48b67430ab69"></script>
 </body>
 </html>

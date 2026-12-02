@@ -42,6 +42,32 @@ async function loadHome() {
   if (STATIC) { $("#r-hint").textContent = "Saved on this device. Practice games save themselves at the end; use Download to keep a copy."; }
   await loadReplays();
   await checkResume();
+  if (STATIC) fetchMissingCards();
+}
+
+// Static build: card data comes from pokemontcg.io the first time a deck is used, then stays on this device.
+async function fetchMissingCards(manual = false) {
+  if (S.fetchingCards || (S.cardsTried && !manual)) return;
+  const needs = await api("GET", "/api/decks/needs");
+  const box = $("#home-msg");
+  if (!needs.length) { box.hidden = true; return; }
+  S.fetchingCards = S.cardsTried = true;
+  renderDecks();
+  box.hidden = false;
+  box.textContent = "Getting card data for your decks from pokemontcg.io (first time only, about a minute)…";
+  try {
+    const missing = await window.tcgsimEnsureCards(needs, (m) => { box.textContent = `Getting card data from pokemontcg.io (first time only): ${m.replace("Card data: ", "")} cards`; });
+    S.fetchingCards = false;
+    if (missing.length) {
+      box.innerHTML = `pokemontcg.io didn't answer for ${missing.length} card(s) (${esc(missing.slice(0, 4).map((c) => `${c.name} ${c.set} ${c.number}`).join(", "))}${missing.length > 4 ? "…" : ""}). It's often flaky. <button class="small">Try again</button>`;
+      $("button", box).onclick = () => fetchMissingCards(true);
+    } else box.hidden = true;
+  } catch (e) {
+    S.fetchingCards = false;
+    box.innerHTML = `${esc(e.message)} <button class="small">Try again</button>`;
+    $("button", box).onclick = () => fetchMissingCards(true);
+  }
+  await loadHome();
 }
 
 // Phones often reload a tab after you switch apps: the game lives on the server, so pick it back up.
@@ -76,13 +102,14 @@ function renderDecks() {
   ul.innerHTML = S.meta.decks.length ? "" : `<li class="muted">No decklists yet. Paste one below.</li>`;
   for (const d of S.meta.decks) {
     const li = h(`<li><div><b>${esc(d.title)}</b> <span class="muted">${esc(d.place)}</span></div>
-      <div class="meta">${d.size} cards · ${d.problems.length ? `<span class="loss">can't be played: ${esc(d.problems.slice(0, 3).join("; "))}${d.problems.length > 3 ? "…" : ""}</span>` : '<span class="win">ready</span>'}
+      <div class="meta">${d.size} cards · ${d.problems.length && d.problems.every((p) => p.startsWith("no card data")) ? `<span class="muted">${S.fetchingCards ? "getting card data…" : `card data missing for ${d.problems.length} card(s)`}</span>` : d.problems.length ? `<span class="loss">can't be played: ${esc(d.problems.slice(0, 3).join("; "))}${d.problems.length > 3 ? "…" : ""}</span>` : '<span class="win">ready</span>'}
       ${S.meta.deck_edits ? `<button class="small del">Delete</button>` : ""}</div></li>`);
     const del = $(".del", li);
     if (del) del.onclick = async () => { if (confirm(`Delete ${d.title}?`)) { await api("DELETE", `/api/decks/${encodeURIComponent(d.file)}`); loadHome(); } };
     ul.appendChild(li);
   }
   $("#d-add").hidden = !S.meta.deck_edits;
+  $("#d-restore").hidden = !window.tcgsimRestoreBuiltins;
 }
 
 async function addDeck() {
@@ -876,6 +903,10 @@ window.addEventListener("resize", () => { sizeBoard(); if (S.frame) fitBoard(); 
 $("#board").addEventListener("click", onBoardClick);
 $("#p-start").onclick = startPlay;
 $("#d-save").onclick = addDeck;
+$("#d-restore").onclick = async () => {
+  if (!confirm("Add the built-in decks and sample games back? Your own decks and replays stay.")) return;
+  await window.tcgsimRestoreBuiltins(); S.cardsTried = false; loadHome();
+};
 $("#r-import").onchange = async (e) => {
   for (const f of e.target.files) {
     try { await api("POST", "/api/replays", { text: await f.text(), name: f.name }); } catch (er) { alert(`${f.name}: ${er.message}`); }

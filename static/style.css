@@ -28,6 +28,9 @@ code { background: #0b1218; padding: 1px 4px; border-radius: 4px; }
 /* ---------------- home ---------------- */
 #home { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
 #home h1 { font-size: 24px; margin: 4px 0 18px; }
+#home-msg { background: var(--panel); border: 1px solid var(--target); border-radius: 8px; padding: 10px 12px;
+  margin: -6px 0 16px; font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#home-msg[hidden] { display: none; }
 #home h1 small { color: var(--dim); font-weight: 400; font-size: 14px; margin-left: 8px; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }

@@ -58,8 +58,34 @@ from tcgsim.webapp import handle
       if (!out.ok) throw new Error(out.error || `error ${out.status}`);
       return out.data;
     };
+    say("Adding the built-in decks…");
+    await seedBuiltins().catch((e) => console.warn("built-in decks:", e));
     overlay.remove();
   }
+
+  // ---- built-in decks and sample replays (builtin.json, made by tools/build_web.py) ----
+  // Each item is added once. One the player deleted stays deleted (until "Restore"); sample replays are refreshed
+  // on a new deploy, since they're recorded with that deploy's engine.
+  const SEEN = "tcgsim.builtin.seen", SEEN_VERSION = "tcgsim.builtin.version";
+  async function seedBuiltins(restore = false) {
+    const b = await (await fetch(`builtin.json?v=${encodeURIComponent(VERSION)}`)).json();
+    const call = window.tcgsimBackend;
+    const seen = new Set(restore ? [] : JSON.parse(localStorage.getItem(SEEN) || "[]"));
+    const newDeploy = localStorage.getItem(SEEN_VERSION) !== VERSION;
+    const have = new Set((await call("GET", "/api/replays")).map((r) => r.file));
+    for (const d of b.decks) {
+      if (!seen.has(d.id)) await call("POST", "/api/decks", { name: d.name, text: d.text });
+      seen.add(d.id);
+    }
+    for (const r of b.replays) {
+      if (!seen.has(r.id) || (newDeploy && have.has(r.file))) await call("POST", "/api/replays", { name: r.file, text: r.text });
+      seen.add(r.id);
+    }
+    localStorage.setItem(SEEN, JSON.stringify([...seen]));
+    localStorage.setItem(SEEN_VERSION, VERSION);
+    await syncfs(false);
+  }
+  window.tcgsimRestoreBuiltins = () => seedBuiltins(true);
 
   // ---- card data: fetched once from pokemontcg.io, then kept on this device ----
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
