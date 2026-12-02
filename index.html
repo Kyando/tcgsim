@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>tcgsim</title>
+<link rel="stylesheet" href="static/style.css?v=489b8a6f2508">
+<script>window.TCGSIM_STATIC = { version: "489b8a6f2508" };</script>
+<script src="boot.js?v=489b8a6f2508"></script>
+</head>
+<body>
+
+<!-- Home: start a practice game, watch a bot game, open a replay -->
+<main id="home">
+  <h1>tcgsim <small>Standard battle simulator · runs in your browser</small></h1>
+  <div class="panels">
+    <section class="panel">
+      <h2>Play against a bot</h2>
+      <label>Your deck <select id="p-you"></select></label>
+      <label>Bot's deck <select id="p-opp"></select></label>
+      <label>Bot <select id="p-bot"></select></label>
+      <label>Seed <input id="p-seed" type="number" placeholder="random"></label>
+      <button id="p-start" class="primary">Start game</button>
+      <button id="p-resume" hidden>Resume your game</button>
+      <p class="hint">The bot only sees what its player could see: never your hand, deck order or prizes.</p>
+    </section>
+    <section class="panel">
+      <h2>Watch a bot game</h2>
+      <label>Deck A (seat 1) <select id="w-a"></select></label>
+      <label>Deck B (seat 2) <select id="w-b"></select></label>
+      <label>Bot A <select id="w-bot-a"></select></label>
+      <label>Bot B <select id="w-bot-b"></select></label>
+      <label>Seed <input id="w-seed" type="number" placeholder="random"></label>
+      <button id="w-start" class="primary">Watch</button>
+    </section>
+    <section class="panel replays">
+      <h2>Replays <button id="r-refresh" class="small">Refresh</button></h2>
+      <ul id="r-list"></ul>
+      <label class="small-file">Import replay files <input id="r-import" type="file" accept=".json,application/json" multiple></label>
+      <p class="hint" id="r-hint">Saved in <code>replays/</code>. Practice games save themselves at the end;
+        <code>tcgsim match … --save-replays N</code> records simulated games.</p>
+    </section>
+    <section class="panel decks">
+      <h2>Decklists</h2>
+      <ul id="d-list"></ul>
+      <div id="d-add">
+        <label>Name <input id="d-name" placeholder="e.g. Dragapult ex"></label>
+        <label>Decklist (PTCG Live export, e.g. from Limitless “Export”)
+          <textarea id="d-text" rows="7" placeholder="Pokémon: 19&#10;4 Dreepy TWM 128&#10;…"></textarea></label>
+        <button id="d-save">Add decklist</button>
+        <p class="hint" id="d-msg">Only decks made of cards the engine already implements can be played.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Game: the same board for practice games and replays -->
+<div id="game" hidden>
+  <div id="board">
+    <div class="side opp" id="side-top"></div>
+    <div id="mid">
+      <button id="b-home" class="small" title="Back to the menu">☰</button>
+      <div id="stadium"></div>
+      <div id="phase"></div>
+      <button id="b-log" class="small">Log</button>
+    </div>
+    <div class="side me" id="side-bottom"></div>
+    <div id="hand-row">
+      <div id="hand"></div>
+      <div id="controls"></div>
+    </div>
+  </div>
+  <aside id="log"><div class="log-head">Log <button id="b-log-close" class="small">×</button></div><ol id="log-list"></ol></aside>
+</div>
+
+<div id="sheet" hidden>
+  <div class="sheet-head"><span id="sheet-title"></span>
+    <span class="sheet-btns"><button id="sheet-min" class="small" title="Peek at the board">▾</button>
+    <button id="sheet-close" class="small">×</button></span></div>
+  <div id="sheet-body"></div>
+</div>
+<button id="sheet-restore" hidden>▴ Choice</button>
+<div id="toast"></div>
+<div id="banner" hidden></div>
+
+<script src="static/app.js?v=489b8a6f2508"></script>
+</body>
+</html>
